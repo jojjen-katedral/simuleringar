@@ -2687,9 +2687,7 @@
         sugar:    { name: n('Socker (sackaros)', 'Sugar (sucrose)'), low: n('socker', 'sugar'), formula: 'C₁₂H₂₂O₁₁', M: 342.3, mp: 186, bp: null, dens: 1.59, bond: 'hb', family: 'fast', pol: POL.vp,
                     note: n('Stor polär molekyl med åtta OH-grupper. Sönderfaller när den smälter.', 'Large polar molecule with eight OH groups. Decomposes as it melts.'), in: { blanda: 'sugar', solid: true } },
         iodine:   { name: n('Jod', 'Iodine'), low: n('jod', 'iodine'), formula: 'I₂', M: 253.8, mp: 114, bp: 184, dens: 4.93, bond: 'vdw', family: 'fast', pol: POL.np,
-                    note: n('Opolär. Violett i opolära lösningsmedel.', 'Non-polar. Violet in non-polar solvents.'), in: { blanda: 'iodine', solid: true } },
-        paraffin: { name: n('Paraffin (stearinljus)', 'Paraffin wax (candle)'), low: n('paraffin', 'paraffin'), formula: 'CₙH₂ₙ₊₂', M: 350, mp: 55, bp: null, dens: 0.90, bond: 'vdw', family: 'fast', pol: POL.np,
-                    note: n('Långa alkankedjor (ca 20–30 kol). Smälter vid ca 50–60 °C.', 'Long alkane chains (about 20–30 carbons). Melts at about 50–60 °C.'), in: { blanda: 'paraffin', solid: true } }
+                    note: n('Opolär. Violett i opolära lösningsmedel.', 'Non-polar. Violet in non-polar solvents.'), in: { blanda: 'iodine', solid: true } }
     };
     // Alla bindningstyper som har betydelse för ämnet, den starkaste först (= fältet bond).
     // Alkoholerna har både vätebindningar (OH-gruppen) och van der Waals-bindningar (kolkedjan).
@@ -2988,6 +2986,7 @@
                         &lt;label>&lt;input type="checkbox" checked onchange="opts.hb = this.checked"> &lt;span data-i18n="hb">Vätebindningar&lt;/span>&lt;/label>
                         &lt;label>&lt;input type="checkbox" checked onchange="opts.vdw = this.checked"> &lt;span data-i18n="vdw">van der Waals&lt;/span>&lt;/label>
                         &lt;label>&lt;input type="checkbox" onchange="opts.charges = this.checked"> &lt;span data-i18n="charges">Laddningar (δ⁺/δ⁻)&lt;/span>&lt;/label>
+                        &lt;label>&lt;input type="checkbox" id="chk-mark" onchange="opts.mark = this.checked; legendKey = ''"> &lt;span data-i18n="mark">Färga ämnen&lt;/span>&lt;/label>
                     &lt;/div>
                 &lt;/div>
                 &lt;div class="bar-right">
@@ -3072,7 +3071,7 @@ const I18N = {
         subtitle: 'Välj vätskor i två bägare, studera dem som vätskor eller som partiklar, och häll ihop dem.',
         explainShow: 'ⓘ Visa förklaringar', explainHide: 'ⓘ Dölj förklaringar',
         viewMacro: 'Översikt', viewParticle: 'Partikelvy',
-        origin: 'Färga efter bägare', hb: 'Vätebindningar', vdw: 'van der Waals', charges: 'Laddningar (δ⁺/δ⁻)',
+        origin: 'Färga efter bägare', mark: 'Färga ämnen', hb: 'Vätebindningar', vdw: 'van der Waals', charges: 'Laddningar (δ⁺/δ⁻)',
         pause: '⏸ Pausa', resume: '▶ Fortsätt', pauseTitle: 'Pausa/fortsätt (P)', pausedTag: '⏸ PAUSAD',
         lens: '🔍 Förstoringsglas', lensTitle: 'Förstoringsglas (L). Flytta glaset med musen eller fingret.', lensHint: 'flytta med musen',
         tabLiquids: 'Vätskor', tabSolids: 'Fasta ämnen', tubeA: 'Bägare A', tubeB: 'Bägare B',
@@ -3107,7 +3106,7 @@ const I18N = {
         subtitle: 'Choose liquids in two beakers, study them as liquids or as particles, and pour them together.',
         explainShow: 'ⓘ Show explanations', explainHide: 'ⓘ Hide explanations',
         viewMacro: 'Overview', viewParticle: 'Particle view',
-        origin: 'Colour by beaker', hb: 'Hydrogen bonds', vdw: 'van der Waals', charges: 'Charges (δ⁺/δ⁻)',
+        origin: 'Colour by beaker', mark: 'Colour substances', hb: 'Hydrogen bonds', vdw: 'van der Waals', charges: 'Charges (δ⁺/δ⁻)',
         pause: '⏸ Pause', resume: '▶ Resume', pauseTitle: 'Pause/resume (P)', pausedTag: '⏸ PAUSED',
         lens: '🔍 Magnifier', lensTitle: 'Magnifying glass (L). Move it with the mouse or your finger.', lensHint: 'move with the mouse',
         tabLiquids: 'Liquids', tabSolids: 'Solids', tubeA: 'Beaker A', tubeB: 'Beaker B',
@@ -3409,16 +3408,10 @@ const SOLIDS = {
             name: { sv: 'Jod', en: 'Iodine' }, low: { sv: 'jod', en: 'iodine' },
             sol: { water: 0.22, methanol: 0.8, ethanol: 1, propanol: 1, butanol: 1, pentanol: 1, glycerol: 0.2, acetone: 1, pentane: 0.7, hexane: 0.7, heptane: 0.7, octane: 0.7, oil: 0.6 },
             text: { sv: 'Jod (I₂) är &lt;strong>opolär&lt;/strong> och hålls ihop av van der Waals-bindningar. Den löses dåligt i vatten (svagt gulbrunt), men bra i alkoholer och aceton (brunt) och i opolära vätskor som alkaner (violett). Om en blandning har två skikt samlas joden i det skikt där den löses bäst. Det kallas &lt;strong>extraktion&lt;/strong>.',
-                    en: 'Iodine (I₂) is &lt;strong>non-polar&lt;/strong> and held together by van der Waals forces. It dissolves poorly in water (pale yellow-brown), but well in alcohols and acetone (brown) and in non-polar liquids such as alkanes (violet). If a mixture has two layers, the iodine collects in the layer where it dissolves best. This is called &lt;strong>extraction&lt;/strong>.' } },
-    paraffin: { formula: { sv: 'CₙH₂ₙ₊₂ (n ≈ 20–30)', en: 'CₙH₂ₙ₊₂ (n ≈ 20–30)' }, dens: 0.90, grain: '#f5f5f4', cols: 1, rows: 6, sp: 10, wide: true,
-            kindAt: () => 'paraffin',
-            name: { sv: 'Paraffin (stearinljus)', en: 'Paraffin wax (candle)' }, low: { sv: 'paraffin', en: 'paraffin' },
-            sol: { pentane: 1, hexane: 1, heptane: 1, octane: 1, oil: 0.6, pentanol: 0.15, butanol: 0.1, propanol: 0.05, ethanol: 0.02, acetone: 0.02 },
-            text: { sv: 'Paraffin består av långa, &lt;strong>opolära&lt;/strong> kolkedjor (ca 20–30 kol). Det löses i opolära vätskor som alkaner, men inte i vatten. Densiteten (0,90 g/cm³) är lägre än vattnets, så paraffin flyter på vatten men sjunker i alkaner och alkoholer. I simuleringen är kedjorna förkortade.',
-                    en: 'Paraffin wax consists of long, &lt;strong>non-polar&lt;/strong> carbon chains (about 20–30 carbons). It dissolves in non-polar liquids such as alkanes, but not in water. Its density (0.90 g/cm³) is lower than that of water, so paraffin floats on water but sinks in alkanes and alcohols. In the simulation the chains are shortened.' } }
+                    en: 'Iodine (I₂) is &lt;strong>non-polar&lt;/strong> and held together by van der Waals forces. It dissolves poorly in water (pale yellow-brown), but well in alcohols and acetone (brown) and in non-polar liquids such as alkanes (violet). If a mixture has two layers, the iodine collects in the layer where it dissolves best. This is called &lt;strong>extraction&lt;/strong>.' } }
 };
-const SOLID_MOL = { sucrose: mkSucrose(), paraffin: mkAlkane(12) };
-const KIND_R = { na: 8 * MOL_S, cl: 11 * MOL_S, cu: 8 * MOL_S, so4: 11 * MOL_S, iodine: 12 * MOL_S, sucrose: SOLID_MOL.sucrose.r, paraffin: 22 * MOL_S };
+const SOLID_MOL = { sucrose: mkSucrose() };
+const KIND_R = { na: 8 * MOL_S, cl: 11 * MOL_S, cu: 8 * MOL_S, so4: 11 * MOL_S, iodine: 12 * MOL_S, sucrose: SOLID_MOL.sucrose.r };
 const KIND_Q = { na: 1, cl: -1, cu: 2, so4: -2 };
 
 // Form för krockar: avlånga molekyler (kolkedjor) behandlas som "kapslar" (en sträcka med radie),
@@ -3465,7 +3458,39 @@ function solTint(solid, liq) {
 // =====================================================================
 const G = 0.08;
 let view = 'macro', tab = 'liquids', paused = false, drawerOpen = false, infoSolid = false;
-const opts = { hb: true, vdw: true, charges: false, origin: true };
+const opts = { hb: true, vdw: true, charges: false, origin: true, mark: false };
+// "Färga ämnen": varje ämne får en egen färg som en skugga bakom molekylerna (partikelvyn)
+const MARK_COLS = ['#38bdf8', '#fb923c', '#e879f9', '#a3e635', '#facc15'];
+function markKey(p) { return p.kind === 'liq' ? 'l:' + p.liq : 's:' + p.solid; }
+function markOrder() {
+    const keys = [];
+    const add = (k) => { if (k &amp;&amp; !keys.includes(k)) keys.push(k); };
+    const all = [...tubes.A.liqs, ...tubes.B.liqs];
+    for (const l of [sel.B, sel.A, ...all]) if (all.includes(l)) add('l:' + l);   // bägare A:s vätska först
+    for (const id of ['B', 'A']) for (const p of tubes[id].parts) if (p.kind !== 'liq') add('s:' + p.solid);
+    for (const p of stream) add(markKey(p));
+    return keys;
+}
+let markCols = {};
+function markName(k) { const [t, id] = k.split(':'); return L((t === 'l' ? LIQ : SOLIDS)[id].name); }
+function drawMarks(c, parts) {
+    c.save();
+    c.lineCap = 'round';
+    for (const p of parts) {
+        const col = markCols[markKey(p)];
+        if (!col) continue;
+        const x = p.rx ?? p.x, y = p.ry ?? p.y, a = p.ra ?? p.angle;
+        c.fillStyle = c.strokeStyle = hexA(col, 0.42);
+        if (p.hl) {
+            const dx = Math.cos(a) * p.hl, dy = Math.sin(a) * p.hl;
+            c.lineWidth = 2 * p.cr * 0.95;
+            c.beginPath(); c.moveTo(x - dx, y - dy); c.lineTo(x + dx, y + dy); c.stroke();
+        } else {
+            c.beginPath(); c.arc(x, y, p.r * 0.95, 0, Math.PI * 2); c.fill();
+        }
+    }
+    c.restore();
+}
 // Bägaren som hälls (till vänster, visas som "A") heter 'B' i koden; den som tar emot (till höger, visas som "B") heter 'A'.
 // Hela scenen ritas spegelvänd, så att hällningen går från vänster till höger.
 const sel = { A: 'hexane', B: 'water' };
@@ -3486,7 +3511,20 @@ let NOISE_RHO = Math.exp(-1 / NOISE_TAU), NOISE_SQ = Math.sqrt(1 - NOISE_RHO * N
 let NOISE_K = 0.42;                                     // styrkan på värmerörelsen
 let SURF_CALM = 0.2;                                    // lugnare värmerörelse i det översta lagret, så att ytan hålls jämn
 function setNoise(tau, k, sc) { NOISE_TAU = tau; NOISE_RHO = Math.exp(-1 / tau); NOISE_SQ = Math.sqrt(1 - NOISE_RHO * NOISE_RHO); NOISE_K = k; if (sc !== undefined) SURF_CALM = sc; }
-const GLIDE = 0.86;                                     // hur snabbt ett platsbyte "glider klart"
+// Ett platsbyte sker direkt i fysiken, men på skärmen glider molekylerna mjukt förbi varandra:
+// förskjutningen klingar av med en mjuk start och ett mjukt slut (smoothstep) under ett antal bildrutor.
+const GLIDE_FAST = 24, GLIDE_SLOW = 70;                 // bildrutor: vid omrörning/hällning, respektive vanlig diffusion
+function startGlide(p, dx, dy, dur) {
+    p.gx = (p.ox || 0) + dx; p.gy = (p.oy || 0) + dy; p.ox = p.gx; p.oy = p.gy;
+    p.gT = 0; p.gD = dur;
+}
+function glideStep(p) {
+    if (!p.gD) return;
+    p.gT++;
+    const u = Math.min(1, p.gT / p.gD), f = 1 - u * u * (3 - 2 * u);
+    p.ox = p.gx * f; p.oy = p.gy * f;
+    if (u >= 1) { p.ox = 0; p.oy = 0; p.gD = 0; }
+}
 let drawDtF = 1;                                        // ritsteg i enheter av fysiksteg (för toning av linjer)
 let partId = 0;
 const cam = { z: 1, zPour: 1, ax: 0, ay: 0 };   // utzoomning medan B hälls
@@ -3811,22 +3849,20 @@ function addSolid() {
     const S = SOLIDS[solidSel];
     const sp = S.sp * MOL_S;
     const hgt = S.rows * sp;
-    const c = { solid: solidSel, x: t.w / 2, y: hgt + 4, vy: 0, sites: [], sp, hgt, total: 0, next: 0,
-                halfW: S.wide ? SOLID_MOL.paraffin.r * 1.05 : S.cols * sp / 2 };
+    const c = { solid: solidSel, x: t.w / 2, y: hgt + 4, vy: 0, sites: [], sp, hgt, total: 0, next: 0, halfW: S.cols * sp / 2 };
     for (let r = 0; r &lt; S.rows; r++) {
         for (let k = 0; k &lt; S.cols; k++) {
             const kind = S.kindAt(k, r);
             const dx = (k - (S.cols - 1) / 2) * sp, dy = -(r + 0.5) * sp;
             const p = { id: ++partId, kind, solid: solidSel, state: 'solid', x: c.x + dx, y: c.y + dy, vx: 0, vy: 0,
                         angle: kind === 'iodine' ? 0.55 * ((k + r) % 2 ? 1 : -1) : 0, av: 0,
-                        r: kind === 'paraffin' ? sp * 0.55 : Math.min(KIND_R[kind], sp * 0.5), q: KIND_Q[kind] || 0, area: 0,
+                        r: Math.min(KIND_R[kind], sp * 0.5), q: KIND_Q[kind] || 0, area: 0,
                         site: { dx, dy, c: k, r }, phase: 'L', origin: t.id, detach: 0 };
-            if (kind === 'paraffin') { const sh = shapeOf(SOLID_MOL.paraffin); p.hl = sh.hl; p.cr = sp * 0.5; p.crT = sh.cr; }
             c.sites.push(p); t.parts.push(p);
         }
     }
     c.total = c.sites.length;
-    c.siteA = (S.wide ? 2 * c.halfW : sp) * sp * VOL_K;
+    c.siteA = sp * sp * VOL_K;
     t.crystal = c;
     refreshUI();
 }
@@ -3895,7 +3931,6 @@ function crystalStep(t) {
     if (!best) { c.next = frame + 10; return; }
     best.state = 'dissolved';
     best.rT = KIND_R[best.kind];       // partikeln växer mjukt till sin fria storlek
-    if (best.crT) best.crT = shapeOf(SOLID_MOL.paraffin).cr;
     best.area = c.siteA;               // volymen följer med ut i lösningen
     best.detach = 60;
     const dx = best.x - c.x, dy = best.y - (c.y - c.hgt / 2), d = Math.hypot(dx, dy) || 1;
@@ -4045,7 +4080,7 @@ function tubeStep(t) {
             if (p.state === 'solid') continue;
             const plunge = p.fresh > 0 &amp;&amp; !t.phase.two;
             if (p.fresh > 0) p.fresh--;
-            const prob = plunge ? 0.4 : stirring ? 0.4 : 0.06;
+            const prob = plunge ? 0.4 : stirring ? 0.4 : p.state === 'dissolved' ? 0.012 : 0.06;
             if (Math.random() > prob) continue;
             let best = null, bd = Infinity;
             for (const o of ps) {
@@ -4061,8 +4096,9 @@ function tubeStep(t) {
                     score = p.phase === 'L' ? -dy : dy;
                     if (score > -3) continue;
                 } else {
-                    // lösta partiklar sprids bara genom sin egen rörelse (diffusion), inte genom platsbyten
-                    if (!stirring &amp;&amp; (p.state === 'dissolved' || o.state === 'dissolved')) continue;
+                    // lösta partiklar byter då och då plats med lösningsmedlet (diffusion), så att de sprids i hela vätskan.
+                    // Bara den lösta partikeln tar initiativet, så att det sker lugnt och sällan.
+                    if (!stirring &amp;&amp; o.state === 'dissolved') continue;
                     if (!stirring &amp;&amp; o.liq === p.liq &amp;&amp; o.kind === p.kind) continue;
                     if (t.phase.two &amp;&amp; !stirring &amp;&amp; o.phase !== p.phase) continue;
                     score = Math.random();
@@ -4074,8 +4110,9 @@ function tubeStep(t) {
             const dx = best.x - p.x, dy = best.y - p.y;
             [p.x, best.x] = [best.x, p.x];
             [p.y, best.y] = [best.y, p.y];
-            p.ox = (p.ox || 0) - dx; p.oy = (p.oy || 0) - dy;
-            best.ox = (best.ox || 0) + dx; best.oy = (best.oy || 0) + dy;
+            const dur = plunge || stirring ? GLIDE_FAST : GLIDE_SLOW;
+            startGlide(p, -dx, -dy, dur);
+            startGlide(best, dx, dy, dur);
             p.px = p.x; p.py = p.y; best.px = best.x; best.py = best.y;
         }
     }
@@ -4140,7 +4177,14 @@ function tubeStep(t) {
             }
         }
         // under hällningen rinner vätskan snabbare ner mot pipen
-        const g = (p.state === 'dissolved' ? 0.35 : 1) * (open ? POUR_G : 1);
+        let g = open ? POUR_G : 1;
+        if (p.state === 'dissolved') {
+            // En löst partikel ska varken flyta upp eller sjunka: den får samma "densitet" (tyngd per yta) som
+            // lösningsmedlet runt den. Stora partiklar (t.ex. socker) blir då tyngre per partikel än vattenmolekylerna.
+            const solv = LIQ[p.phaseLiq || t.phase.main || t.liqs[0]];
+            // (faktorn 1,6 väger upp att stora partiklar annars trycks uppåt av de små runt dem)
+            if (solv) g *= Math.min(14, 1.6 * (p.r / solv.mol.r) ** 2);
+        }
         p.vx += gx * g; p.vy += gy * g;
         let surfK = 1;
         if (surfH &amp;&amp; p._wx !== undefined) {
@@ -4158,7 +4202,7 @@ function tubeStep(t) {
         }
         if (p.rT &amp;&amp; p.r &lt; p.rT) p.r = Math.min(p.rT, p.r + 0.12);
         if (p.crT &amp;&amp; p.cr &lt; p.crT) p.cr = Math.min(p.crT, p.cr + 0.1);
-        if (p.ox || p.oy) { p.ox *= GLIDE; p.oy *= GLIDE; if (Math.abs(p.ox) + Math.abs(p.oy) &lt; 0.05) { p.ox = 0; p.oy = 0; } }
+        glideStep(p);
         if (p.guide &amp;&amp; open) {
             // på väg ut: glider längs botten mot pipen och över kanten
             p.guide++;
@@ -4236,7 +4280,7 @@ function tubeStep(t) {
             const w = toWorld(t, p.x, p.y), c = Math.cos(t.angle), s = Math.sin(t.angle);
             const vx = p.vx * c - p.vy * s, vy = p.vx * s + p.vy * c;
             p.x = w.x; p.y = w.y; p.vx = vx; p.vy = Math.max(0.3, vy); p.angle += t.angle;
-            p.px = p.x; p.py = p.y; p.pa = p.angle; p.ox = 0; p.oy = 0; p.guide = 0;
+            p.px = p.x; p.py = p.y; p.pa = p.angle; p.ox = 0; p.oy = 0; p.gD = 0; p.guide = 0;
             stream.push(p);
         }
     }
@@ -4766,7 +4810,7 @@ function drawMol(c, mol, p) {
 }
 
 function drawSolidPart(c, p) {
-    if (p.kind === 'sucrose' || p.kind === 'paraffin') { drawMol(c, SOLID_MOL[p.kind], p); return; }
+    if (SOLID_MOL[p.kind]) { drawMol(c, SOLID_MOL[p.kind], p); return; }
     c.save();
     c.translate(p.rx ?? p.x, p.ry ?? p.y);
     c.scale(MOL_S, MOL_S);
@@ -4811,7 +4855,7 @@ function drawInteractions(c, t) {
     if (!t.bonds) t.bonds = new Map();
     const bonds = t.bonds;
     if (lensPass) { drawBonds(c, bonds, false); return; }
-    const ps = t.parts.filter(p => p.kind === 'liq' || p.kind === 'sucrose' || p.kind === 'paraffin' || p.q);
+    const ps = t.parts.filter(p => p.kind === 'liq' || SOLID_MOL[p.kind] || p.q);
     const live = new Set(ps);
     const sites = ps.map(atomSites);
     const HB = HB_ON * MOL_S, HBo = HB_OFF * MOL_S, VDW = VDW_ON * MOL_S, VDWo = VDW_OFF * MOL_S;
@@ -4955,7 +4999,7 @@ function drawCrystalLattice(c, t) {
     c.save();
     for (const p of cr.sites) {
         if (p.state !== 'solid') continue;
-        const wv = S.wide ? cr.halfW * 2 : sp, hv = sp;
+        const wv = sp, hv = sp;
         c.fillStyle = hexA(S.grain, 0.16); c.strokeStyle = hexA(S.grain === '#3b0764' ? '#a78bfa' : S.grain, 0.3); c.lineWidth = 1;
         c.beginPath(); c.roundRect(p.rx - wv / 2 + 0.5, p.ry - hv / 2 + 0.5, wv - 1, hv - 1, 3); c.fill(); c.stroke();
     }
@@ -4997,12 +5041,7 @@ function drawCrystalMacro(c, t) {
     c.save(); c.translate(ax, ay); c.scale(k, k); c.translate(-ax, -ay);
     for (const p of cr.sites) {
         if (p.state !== 'solid') continue;
-        if (S.wide) {
-            const wv = cr.halfW * 2, hv = sp * 0.8;
-            const g = c.createLinearGradient(0, p.y - hv / 2, 0, p.y + hv / 2);
-            g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cbd5e1');
-            c.fillStyle = g; c.beginPath(); c.roundRect(p.x - wv / 2, p.y - hv / 2, wv, hv, hv / 2); c.fill();
-        } else if (ionic) {
+        if (ionic) {
             sphere(c, p.x, p.y, sp * 0.52 * KIND_R[p.kind] / rMax, MODEL_COL[p.kind]);
         } else if (p.kind === 'iodine') {
             const dx = Math.cos(p.angle) * sp * 0.2, dy = Math.sin(p.angle) * sp * 0.2;
@@ -5020,6 +5059,7 @@ function drawTubeParticle(c, t) {
     if (t.angle === 0) { c.fillStyle = 'rgba(10, 16, 31, 0.8)'; c.fill(); }
     c.clip();
     drawCrystalLattice(c, t);
+    if (opts.mark) drawMarks(c, t.parts);
     for (const p of t.parts) {
         if (p.kind === 'liq') drawMol(c, LIQ[p.liq].mol, p);
         else drawSolidPart(c, p);
@@ -5085,6 +5125,7 @@ function drawWorld() {
         ctx.restore();
     }
     if (view === 'particle') {
+        if (opts.mark) drawMarks(ctx, stream);
         for (const p of stream) { if (p.kind === 'liq') drawMol(ctx, LIQ[p.liq].mol, p); else drawSolidPart(ctx, p); }
     } else drawStreamMacro();
     mirrorText = false;
@@ -5333,12 +5374,24 @@ function setView(v) {
     document.getElementById('btn-lens').classList.toggle('hidden', v !== 'particle');
     if (v !== 'particle') toggleLens(false);
 }
+let legendKey = '';
 function renderLegend() {
+    const keys = opts.mark ? markOrder() : [];
+    markCols = {};
+    keys.forEach((k, i) => { markCols[k] = MARK_COLS[i % MARK_COLS.length]; });
+    legendKey = lang + '|' + opts.mark + '|' + keys.join();
     const atom = (col, br, size, t) => `&lt;span class="lg">&lt;span class="sw" style="background:${col};border:1px solid ${br};width:${size}px;height:${size}px">&lt;/span>${t}&lt;/span>`;
     const line = (col, t) => `&lt;span class="lg">&lt;span class="sw-line" style="border-color:${col}">&lt;/span>${t}&lt;/span>`;
     document.getElementById('legend').innerHTML =
         atom('#475569', '#94a3b8', 10, tr('lgC')) + atom('#ef4444', '#fca5a5', 11, tr('lgO')) + atom('#f8fafc', '#94a3b8', 8, tr('lgH')) +
-        line('#38bdf8', tr('lgHb')) + line('#34d399', tr('lgVdw')) + line('#f472b6', tr('lgIon'));
+        line('#38bdf8', tr('lgHb')) + line('#34d399', tr('lgVdw')) + line('#f472b6', tr('lgIon')) +
+        (keys.length ? '&lt;span style="flex-basis:100%;height:0">&lt;/span>' + keys.map(k =>
+            `&lt;span class="lg">&lt;span class="sw" style="background:${hexA(markCols[k], 0.55)};width:13px;height:13px">&lt;/span>&lt;b style="color:#e2e8f0;font-weight:600">${markName(k)}&lt;/b>&lt;/span>`).join('') : '');
+}
+// Teckenförklaringen följer med när ämnena i bägarna ändras
+function legendTick() {
+    const keys = opts.mark ? markOrder() : [];
+    if (lang + '|' + opts.mark + '|' + keys.join() !== legendKey) renderLegend();
 }
 function refreshUI() {
     document.getElementById('btn-pour').disabled = pourDone || !!tubes.B.pour;
@@ -5446,7 +5499,7 @@ function loop(now) {
     renderA = paused ? 1 : Math.min(1, accT / STEP_MS);
     drawDtF = Math.min(4, dtMs / STEP_MS);
     drawScene();
-    if (frame % 15 === 0) drawerTick();
+    if (frame % 15 === 0) { drawerTick(); legendTick(); }
     requestAnimationFrame(loop);
 }
 window.addEventListener('DOMContentLoaded', () => {
@@ -5561,9 +5614,7 @@ window.addEventListener('DOMContentLoaded', () => {
         sugar:    { name: n('Socker (sackaros)', 'Sugar (sucrose)'), low: n('socker', 'sugar'), formula: 'C₁₂H₂₂O₁₁', M: 342.3, mp: 186, bp: null, dens: 1.59, bond: 'hb', family: 'fast', pol: POL.vp,
                     note: n('Stor polär molekyl med åtta OH-grupper. Sönderfaller när den smälter.', 'Large polar molecule with eight OH groups. Decomposes as it melts.'), in: { blanda: 'sugar', solid: true } },
         iodine:   { name: n('Jod', 'Iodine'), low: n('jod', 'iodine'), formula: 'I₂', M: 253.8, mp: 114, bp: 184, dens: 4.93, bond: 'vdw', family: 'fast', pol: POL.np,
-                    note: n('Opolär. Violett i opolära lösningsmedel.', 'Non-polar. Violet in non-polar solvents.'), in: { blanda: 'iodine', solid: true } },
-        paraffin: { name: n('Paraffin (stearinljus)', 'Paraffin wax (candle)'), low: n('paraffin', 'paraffin'), formula: 'CₙH₂ₙ₊₂', M: 350, mp: 55, bp: null, dens: 0.90, bond: 'vdw', family: 'fast', pol: POL.np,
-                    note: n('Långa alkankedjor (ca 20–30 kol). Smälter vid ca 50–60 °C.', 'Long alkane chains (about 20–30 carbons). Melts at about 50–60 °C.'), in: { blanda: 'paraffin', solid: true } }
+                    note: n('Opolär. Violett i opolära lösningsmedel.', 'Non-polar. Violet in non-polar solvents.'), in: { blanda: 'iodine', solid: true } }
     };
     // Alla bindningstyper som har betydelse för ämnet, den starkaste först (= fältet bond).
     // Alkoholerna har både vätebindningar (OH-gruppen) och van der Waals-bindningar (kolkedjan).
@@ -5815,9 +5866,7 @@ window.addEventListener('DOMContentLoaded', () => {
         sugar:    { name: n('Socker (sackaros)', 'Sugar (sucrose)'), low: n('socker', 'sugar'), formula: 'C₁₂H₂₂O₁₁', M: 342.3, mp: 186, bp: null, dens: 1.59, bond: 'hb', family: 'fast', pol: POL.vp,
                     note: n('Stor polär molekyl med åtta OH-grupper. Sönderfaller när den smälter.', 'Large polar molecule with eight OH groups. Decomposes as it melts.'), in: { blanda: 'sugar', solid: true } },
         iodine:   { name: n('Jod', 'Iodine'), low: n('jod', 'iodine'), formula: 'I₂', M: 253.8, mp: 114, bp: 184, dens: 4.93, bond: 'vdw', family: 'fast', pol: POL.np,
-                    note: n('Opolär. Violett i opolära lösningsmedel.', 'Non-polar. Violet in non-polar solvents.'), in: { blanda: 'iodine', solid: true } },
-        paraffin: { name: n('Paraffin (stearinljus)', 'Paraffin wax (candle)'), low: n('paraffin', 'paraffin'), formula: 'CₙH₂ₙ₊₂', M: 350, mp: 55, bp: null, dens: 0.90, bond: 'vdw', family: 'fast', pol: POL.np,
-                    note: n('Långa alkankedjor (ca 20–30 kol). Smälter vid ca 50–60 °C.', 'Long alkane chains (about 20–30 carbons). Melts at about 50–60 °C.'), in: { blanda: 'paraffin', solid: true } }
+                    note: n('Opolär. Violett i opolära lösningsmedel.', 'Non-polar. Violet in non-polar solvents.'), in: { blanda: 'iodine', solid: true } }
     };
     // Alla bindningstyper som har betydelse för ämnet, den starkaste först (= fältet bond).
     // Alkoholerna har både vätebindningar (OH-gruppen) och van der Waals-bindningar (kolkedjan).
