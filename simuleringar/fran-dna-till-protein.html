@@ -161,7 +161,7 @@ h1{font-size:1.15rem}
 <div class="stats hidden" id="fdStats"></div>
 <div class="box hidden" id="condBox"></div>
 <div class="togs" id="togs"></div>
-<div class="nav"><button class="btn" id="backBtn">← Tillbaka</button><button class="btn" id="explainBtn">💬 Förklara steget</button><button class="btn primary big" id="nextBtn">Nästa →</button></div>
+<div class="nav"><button class="btn" id="backBtn">← Tillbaka</button><button class="btn primary big" id="nextBtn">Nästa →</button></div>
 </section>
 </main>
 <div class="modal hidden" id="modal"><div class="modal-box"><button class="x" id="modalX" aria-label="Stäng">×</button><div id="modalBody"></div></div></div>
@@ -241,11 +241,11 @@ const STEPINFO={
 8:{t:'Sammanfattning',i:'Hela vägen från gen till protein. Klicka på ett kodon (eller en aminosyra) för att se vad som hör ihop.',next:''}
 };
 const STEPNAMES=['DNA-sekvens','DNA-molekylen','Transkription','mRNA','Translation','Polypeptid','Veckning','Sammanfattning'];
-const TOGS={introns:'Introner',ends:"5'- och 3'-ändar",hb:'Antal vätebindningar',marks2:'Start och stopp',marks4:'Start och stopp',codontab:'Kodontabell / kodonsol',codons5:'Markera kodon',
+const TOGS={explain:'Förklaring av steget',introns:'Introner',ends:"5'- och 3'-ändar",hb:'Antal vätebindningar',marks2:'Start och stopp',marks4:'Start och stopp',codontab:'Kodontabell / kodonsol',codons5:'Markera kodon',
 codons:'Markera kodon',epa:'Förklara E, P och A',water:'Vatten vid peptidbindning',zw:'Laddningar vid pH 7',cond:'Hur peptidbindningen bildas',charges:'Laddningar (+/−)'};
 const STEP_TOGS={1:['introns'],2:['marks2','ends','hb'],3:['ends','hb'],4:['marks4','codons','ends'],5:['codons5','codontab','water','hb','ends'],6:['zw'],7:['charges'],8:['ends']};
 const S={step:1,imode:'template',speed:1,cam2:null,cam4:null,
-o:{introns:false,ends:false,hb:false,marks2:false,marks4:false,codons:false,codontab:false,codons5:false,epa:false,water:false,zw:false,cond:false,charges:false,level:1},ctMode:'tab'};
+o:{explain:false,introns:false,ends:false,hb:false,marks2:false,marks4:false,codons:false,codontab:false,codons5:false,epa:false,water:false,zw:false,cond:false,charges:false,level:1},ctMode:'tab'};
 let coding='', M=null, maxReached=1, TRN=null;
 S.lang='sv'; try{ const sl=localStorage.getItem('dnaLang'); if(sl==='en'||sl==='sv') S.lang=sl; }catch(e){}
 const L=()=>S.lang==='en';
@@ -254,7 +254,7 @@ const DICT={
 'Välj ett exempel…':'Choose an example…',"Mallsträngen (3'→5')":"Template strand (3'→5')","Kodande strängen (5'→3')":"Coding strand (5'→3')",
 '▶ Spela':'▶ Play','▶ Spela igen':'▶ Play again','⏸ Paus':'⏸ Pause','Nästa ⏭':'Next ⏭','Nästa nukleotid ⏭':'Next nucleotide ⏭','Nästa tRNA ⏭':'Next tRNA ⏭',
 '⟲ Börja om':'⟲ Restart','Hastighet':'Speed','Hoppa till slutet':'Skip to the end','✂ Klipp bort intronerna':'✂ Cut out the introns','▶ Vecka':'▶ Fold','⟲ Rak kedja':'⟲ Straight chain',
-'Temperatur':'Temperature','← Tillbaka':'← Back','💬 Förklara steget':'💬 Explain this step','Nästa →':'Next →','Visa:':'Show:',
+'Temperatur':'Temperature','← Tillbaka':'← Back','Förklaring av steget':'Explanation of the step','💬 Förklaring av steget':'💬 Explanation of the step','Nästa →':'Next →','Visa:':'Show:',
 'Skriv in en DNA-sekvens':'Enter a DNA sequence','Skriv en egen sekvens eller välj ett exempel. Du kan när som helst gå tillbaka och ändra den.':'Type your own sequence or choose an example. You can go back and change it at any time.','Visa DNA-molekylen →':'Show the DNA molecule →',
 'DNA-molekylen':'The DNA molecule','Två strängar som hålls ihop av baspar. Dra i bilden om hela molekylen inte syns.':'Two strands held together by base pairs. Drag the picture if the whole molecule is not visible.','Transkribera →':'Transcribe →',
 'Transkription':'Transcription','I cellkärnan läser RNA-polymeraset mallsträngen och bygger ett mRNA av fria RNA-nukleotider.':'In the nucleus, RNA polymerase reads the template strand and builds an mRNA from free RNA nucleotides.','Följ mRNA:t →':'Follow the mRNA →',
@@ -326,7 +326,7 @@ $('#dnaWarn').innerHTML=r.warn.map(w=>`<div class="warn">${w}</div>`).join('');
 if(r.seq!==coding||force){ coding=r.seq; M=buildModel(coding); resetLater(); }
 renderS1(); updProgress(); updNav();
 }
-function resetLater(){ hideCap(); maxReached=Math.min(maxReached,2); S.cam2=null; S.cam4=null; txReset(); TX.ever=false; spReset(); tlReset(); FD.needInit=true; FD.playing=false; }
+function resetLater(){ hideCap(); S.sumSel=null; maxReached=Math.min(maxReached,2); S.cam2=null; S.cam4=null; txReset(); TX.ever=false; spReset(); tlReset(); FD.needInit=true; FD.playing=false; }
 function renderS1(){
 const m=M, E=L();
 if(!m||!m.N){ $('#dnaStat').innerHTML=`<span class="muted">${E?'Enter a DNA sequence or choose an example.':'Skriv in en DNA-sekvens eller välj ett exempel.'}</span>`; return; }
@@ -379,6 +379,10 @@ ctx.save(); ctx.globalAlpha=0.7; txt(t,xc,y-17,col,'700 10px system-ui',left?'le
 }
 function setCap(h){ const el=$('#caption'); el.innerHTML=h; el._h=h; $('#capWrap').classList.remove('hidden'); }
 function hideCap(){ $('#capWrap').classList.add('hidden'); }
+function refreshCap(force){ // håller förklaringen aktuell när växeln är på
+if(!S.o.explain||S.step<2) return; const h=explainText();
+if(!h){ hideCap(); return; }
+const el=$('#caption'); if(force||el._h!==h) setCap(h); else $('#capWrap').classList.remove('hidden'); }
 const BG={2:'#f7f8fb',3:'#f3eefa',4:'#f7f8fb',5:'#edf7ef',6:'#fbfcfe',7:'#d9ecf9'};
 const ENVLAB={3:['CELLKÄRNA','#b3a6cf'],5:['CYTOPLASMA','#93bf9b'],7:['VATTEN','rgba(50,110,160,.55)']};
 function drawBg(step,a){
@@ -1070,14 +1074,20 @@ el.innerHTML=`<div class="small muted" style="margin-bottom:6px">${L()?'The same
 <div class="legend">${Object.values(GROUP).map(gr=>`<span><i style="background:${gr.color}"></i>${gr.name}</span>`).join('')}</div>`;
 el.querySelectorAll('.ck').forEach(x=>{ x.style.cursor='pointer'; x.onclick=()=>sumSelect(+x.dataset.c); });
 if(midG.length){ const sc=el.querySelector('.scroll'); sc.scrollLeft=Math.max(0,xs(midG[0][0])-60); }
+if(S.sumSel!=null&&m.codons[S.sumSel]) sumHL(S.sumSel);
 }
 function sumSelect(ci){
+S.sumSel=ci; sumHL(ci); setCap(sumText(ci));
+}
+function sumHL(ci){
 $$('#sumView .ck').forEach(x=>{ x.removeAttribute('data-hl'); x.style.stroke=''; x.style.strokeWidth=''; });
 $$(`#sumView [data-c="${ci}"]`).forEach(x=>{ x.style.stroke='#1c2333'; x.style.strokeWidth='3'; });
+}
+function sumText(ci){
 const c=M.codons[ci], tmpl=c.codon.split('').map(b=>({A:'T',U:'A',G:'C',C:'G'})[b]).join(''), anti=c.codon.split('').map(rnaComp).join('');
 const aa=c.aa==='*'?(L()?'<b>stop</b> – no tRNA fits, translation ends':'<b>stopp</b> – inget tRNA passar, translationen avslutas'):`<b>${AA[c.aa][0]}</b> (${AA[c.aa][1]})`;
-if(L()){ setCap(`<b>Codon ${ci+1}:</b> template strand <b style="font-family:ui-monospace,monospace">${tmpl}</b>${S.o.ends?" (3'→5')":''} → mRNA codon <b style="font-family:ui-monospace,monospace">${c.codon}</b>${S.o.ends?" (5'→3')":''}${c.aa!=='*'?` → tRNA with the anticodon <b style="font-family:ui-monospace,monospace">${anti}</b>`:''} → ${aa}.`); return; }
-setCap(`<b>Kodon ${ci+1}:</b> mallsträngens <b style="font-family:ui-monospace,monospace">${tmpl}</b>${S.o.ends?" (3'→5')":''} → mRNA-kodonet <b style="font-family:ui-monospace,monospace">${c.codon}</b>${S.o.ends?" (5'→3')":''}${c.aa!=='*'?` → tRNA med antikodonet <b style="font-family:ui-monospace,monospace">${anti}</b>`:''} → ${aa}.`);
+if(L()){ return (`<b>Codon ${ci+1}:</b> template strand <b style="font-family:ui-monospace,monospace">${tmpl}</b>${S.o.ends?" (3'→5')":''} → mRNA codon <b style="font-family:ui-monospace,monospace">${c.codon}</b>${S.o.ends?" (5'→3')":''}${c.aa!=='*'?` → tRNA with the anticodon <b style="font-family:ui-monospace,monospace">${anti}</b>`:''} → ${aa}.`); }
+return (`<b>Kodon ${ci+1}:</b> mallsträngens <b style="font-family:ui-monospace,monospace">${tmpl}</b>${S.o.ends?" (3'→5')":''} → mRNA-kodonet <b style="font-family:ui-monospace,monospace">${c.codon}</b>${S.o.ends?" (5'→3')":''}${c.aa!=='*'?` → tRNA med antikodonet <b style="font-family:ui-monospace,monospace">${anti}</b>`:''} → ${aa}.`);
 }
 function unlocked(n){
 if(n===1) return true;
@@ -1119,19 +1129,20 @@ $('#ctlAnim').classList.toggle('hidden',!(s===3||(s===5&&TL.ev)));
 $('#ctlSplice').classList.toggle('hidden',!(s===4&&M.hasIntron&&!SP.done));
 $('#ctlFold').classList.toggle('hidden',s!==7);
 $('#fdStats').classList.toggle('hidden',s!==7);
-$('#explainBtn').classList.toggle('hidden',s===1);
 $('#codonBox').classList.toggle('hidden',!(s===5&&S.o.codontab&&TL.ev));
 }
 function renderTogs(){
 const s=S.step, keys=STEP_TOGS[s]||[];
 let h='<span class="tl">Visa:</span>';
 if(s===6) h+=`<span class="seg" id="lvlSeg">${[[1,'Kulor'],[3,'Strukturformel']].map(([l,t])=>`<button data-l="${l}" class="${S.o.level===l?'on':''}">${t}</button>`).join('')}</span>`;
+if(s>1) h+=`<label class="chip${S.o.explain?' on':''}" title="${L()?'Shows an explanation that follows the animation':'Visar en förklaring som följer med animationen'}"><input type="checkbox" data-k="explain" ${S.o.explain?'checked':''}>💬 ${TOGS.explain}</label>`;
 h+=keys.map(k=>`<label class="chip${S.o[k]?' on':''}"><input type="checkbox" data-k="${k}" ${S.o[k]?'checked':''}>${TOGS[k]}</label>`).join('');
 $('#togs').innerHTML=h;
 $$('#togs input[data-k]').forEach(inp=>inp.onchange=()=>{ const k=inp.dataset.k; S.o[k]=inp.checked; inp.parentElement.classList.toggle('on',inp.checked); onToggle(k); });
 $$('#lvlSeg button').forEach(b=>b.onclick=()=>{ S.o.level=+b.dataset.l; S.zoom=null; renderTogs(); renderOverlay(); });
 }
 function onToggle(k){
+if(k==='explain'){ if(S.o.explain) refreshCap(true); else hideCap(); return; }
 if(k==='introns'){ onDnaChange(true); }
 if(k==='zw'||k==='cond') renderOverlay();
 if(k==='codontab'){ updCtl(); updCodonBox(true); }
@@ -1152,6 +1163,7 @@ function explainText(){ const s=S.step, E=L();
 if(s===2) return dnaCaption(); if(s===3) return txCaption(); if(s===4) return mrnaCaption(); if(s===5) return tlCaption();
 if(s===6) return protCaption()+'<br>'+(S.o.level===1?(E?'Each bead is an amino acid; the colour shows the properties of the R group.':'Varje kula är en aminosyra; färgen visar R-gruppens egenskaper.'):(E?'The amino acids are joined by <b>peptide bonds</b> (purple). The order is called the <b>primary structure</b> of the protein and is entirely determined by the mRNA.':'Aminosyrorna sitter ihop med <b>peptidbindningar</b> (lila). Ordningen kallas proteinets <b>primärstruktur</b> och bestäms helt av mRNA:t.'))+condHTML();
 if(s===7) return FD.sel?fdExplain(FD.sel):fdGeneral();
+if(s===8&&S.sumSel!=null&&M.codons[S.sumSel]) return sumText(S.sumSel);
 if(s===8) return E?'Here you see the whole flow of information: <b>DNA → mRNA → protein</b>. The template strand determines the mRNA through base pairing, and each codon in the mRNA determines one amino acid. <b>Click a codon</b> to see which bases and which amino acid belong together.'
 :'Här ser du hela informationsflödet: <b>DNA → mRNA → protein</b>. Mallsträngen bestämmer mRNA:t genom basparning, och varje kodon i mRNA:t bestämmer en aminosyra. <b>Klicka på ett kodon</b> för att se vilka baser och vilken aminosyra som hör ihop.';
 return ''; }
@@ -1178,7 +1190,7 @@ const card=$('main .card'); card.classList.remove('fade'); void card.offsetWidth
 $('#stepLabel').textContent=(L()?'Step ':'Steg ')+n; $('#stepTitle').textContent=STEPINFO[n].t; $('#stepIntro').textContent=STEPINFO[n].i;
 $('#p1').classList.toggle('hidden',n!==1); $('#p8').classList.toggle('hidden',n!==8); $('#stageWrap').classList.toggle('hidden',n===1||n===8);
 if(n>1&&n<8&&M) startTransition(from,n);
-hideCap(); FD.sel=null; if(n===8) renderSummary();
+hideCap(); FD.sel=null; S.sumSel=null; if(n===8) renderSummary(); refreshCap(true);
 if(n===7) fdTempLabel();
 renderOverlay(); renderTogs(); updCtl(); updNav(); updProgress();
 const cr=card.getBoundingClientRect(); if(cr.top<0) window.scrollTo(0,Math.max(0,window.scrollY+cr.top-8));
@@ -1192,13 +1204,12 @@ $('#dnaIn').placeholder=L()?'e.g. TACCGAACCTTTCCGATT':'t.ex. TACCGAACCTTTCCGATT'
 document.title=L()?'From DNA to Protein':'Från DNA till protein';
 $('#capX').setAttribute('aria-label',L()?'Close':'Stäng'); $('#modalX').setAttribute('aria-label',L()?'Close':'Stäng');
 const n=S.step; $('#stepLabel').textContent=(L()?'Step ':'Steg ')+n; $('#stepTitle').textContent=STEPINFO[n].t; $('#stepIntro').textContent=STEPINFO[n].i;
-onDnaChange(); renderTogs(); updNav(); updProgress(); renderOverlay(); if(S.step===8) renderSummary(); updCodonBox(true); lastStats=''; fdTempLabel(); hideCap();
+onDnaChange(); renderTogs(); updNav(); updProgress(); renderOverlay(); if(S.step===8) renderSummary(); updCodonBox(true); lastStats=''; fdTempLabel(); hideCap(); refreshCap(true);
 if(!$('#modal').classList.contains('hidden')) renderModal();
 }
 $$('#langSeg button').forEach(b=>b.onclick=()=>{ if(S.lang!==b.dataset.lang){ S.lang=b.dataset.lang; applyLang(); } });
 $('#nextBtn').onclick=()=>goStep(S.step+1);
-$('#explainBtn').onclick=()=>setCap(explainText());
-$('#capX').onclick=hideCap;
+$('#capX').onclick=()=>{ if(S.o.explain){ S.o.explain=false; renderTogs(); } hideCap(); };
 $('#backBtn').onclick=()=>goStep(S.step-1);
 let inT; $('#dnaIn').addEventListener('input',()=>{ clearTimeout(inT); inT=setTimeout(()=>onDnaChange(),180); });
 $$('input[name=imode]').forEach(r=>r.onchange=e=>{ S.imode=e.target.value; const v=$('#dnaIn').value.replace(/[^ATCGUatcgu]/g,''); $('#dnaIn').value=comp(v); onDnaChange(); });
@@ -1238,6 +1249,7 @@ FD.sel=best; if(best) setCap(fdExplain(best)); }
 let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(S.step===8) renderSummary(); },150); });
 let lastTs=0, lastPlay='', stageVisible=true, lastStatic=0;
 if('IntersectionObserver' in window) new IntersectionObserver(es=>{ stageVisible=es[0].isIntersecting; }).observe($('#stageWrap'));
+let lastCapT=0;
 let lastW=window.innerWidth, lastH=window.innerHeight;
 function tick(ts){
 const dt=Math.min(0.05,((ts-lastTs)/1000)||0); lastTs=ts;
@@ -1246,6 +1258,7 @@ const staticStep=(S.step===2||S.step===6)&&!TRN&&!drag;
 if(S.step>1&&S.step<8&&stageVisible&&!document.hidden&&(!staticStep||resized||ts-lastStatic>200)){ drawStage(dt); if(staticStep) lastStatic=ts; }
 const ps=[TX.playing,TX.ever,TX.phase,TL.playing,TL.done,TL.k>=(TL.ev?TL.ev.length:0),SP.done].join();
 if(ps!==lastPlay){ lastPlay=ps; updNav(); updCtl(); }
+if(ts-lastCapT>120){ lastCapT=ts; refreshCap(); }
 requestAnimationFrame(tick);
 }
 txReset(); tlReset();
