@@ -356,6 +356,7 @@ button.ovcard:hover,button.ovcard:focus-visible{border-color:var(--accent);box-s
 .scard:hover .sbox,.scard:focus-visible .sbox{stroke:var(--accent);stroke-width:7}
 .scard:focus{outline:none}
 .sumlist{display:none}
+.snote{fill:var(--muted);font-size:24px;font-weight:650}
 @media (max-width:700px){.sumlist.on{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.sumlist .ovcard{position:static;max-width:none}}
 .ovbtn[disabled]{opacity:.4}
 
@@ -441,6 +442,43 @@ button.ovcard:hover,button.ovcard:focus-visible{border-color:var(--accent);box-s
 .rxcard.pos-l{left:172px}
 .enzlead{stroke:var(--coa);stroke-width:2;stroke-dasharray:3 4;opacity:.7}
 @media (max-width:700px){.infobtn{width:32px;height:32px;top:6px;left:6px}.legendpop{top:44px;left:6px}.minimap{left:44px}.rxcard.pos-l{left:122px}}
+
+/* stegväljare: klickbar förloppsrad och meny med alla steg */
+.wprog{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.wlbl{align-self:center;max-width:100%;display:inline-flex;align-items:center;gap:5px;background:none;border:0;border-radius:8px;padding:2px 8px;font:inherit;font-size:.84rem;font-weight:650;color:var(--muted);cursor:pointer}
+.wlbl:hover,.wlbl[aria-expanded="true"]{color:var(--ink);background:var(--soft)}
+.wprog .wlbl span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlbl svg{flex:none;transition:transform .2s}
+.wlbl[aria-expanded="true"] svg{transform:rotate(180deg)}
+.wsegs{display:flex;gap:4px;height:14px}
+.wseg{flex:var(--n) 1 0;min-width:16px;display:flex;align-items:center;gap:1.5px;border:0;padding:0 1px;background:none;border-radius:4px;cursor:pointer}
+.wseg i{flex:1;height:6px;border-radius:2px;background:color-mix(in srgb,var(--c) 26%,var(--soft));transition:background .3s}
+.wseg i.done{background:var(--c)}
+.wseg i.cur{height:14px;background:var(--c);box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--c)}
+.wseg:hover i{background:color-mix(in srgb,var(--c) 55%,var(--soft))}
+.wseg:hover i.done,.wseg:hover i.cur{background:var(--c)}
+.stepmenu{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:30;width:min(440px,94vw);max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px;text-align:left}
+.stepmenu h3{margin:4px 10px 6px;font-size:.92rem}
+.sm-ph{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-radius:9px;padding:9px 10px 4px;font-weight:800;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:pointer;text-align:left}
+.sm-ph:hover{color:var(--ink)}
+.sm-ph i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.sm-it{display:flex;gap:8px;width:100%;background:none;border:0;border-radius:9px;padding:6px 10px;font-size:.88rem;color:var(--ink);cursor:pointer;text-align:left}
+.sm-it b{min-width:1.5em;text-align:right;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums}
+.sm-it:hover{background:var(--soft)}
+.sm-it[aria-current="step"]{background:var(--accent-soft);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+.sm-top{font-weight:700}
+.atpm{margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
+.atpm .choice button{text-align:left}
+.atpm .choice small{display:block;font-weight:500;color:var(--muted);font-size:.76rem}
+@media (max-width:700px){
+  #v-walk{padding-bottom:160px}
+  .walknav{flex-wrap:wrap;row-gap:7px}
+  .walknav .wprog{order:-1;flex:1 0 100%;flex-direction:row;align-items:center;gap:8px}
+  .walknav .wlbl{flex:none;max-width:48%;align-self:center}
+  .walknav .wsegs{flex:1;min-width:0}
+  .walknav .gobtns{margin-left:auto}
+}
+@media (max-width:700px){.stepmenu{left:0;right:0;transform:none;width:auto;bottom:100%;border-radius:16px 16px 0 0;max-height:62vh;box-shadow:0 -10px 30px rgba(0,0,0,.25)}.wlbl{font-size:.74rem;padding:1px 4px}}
 </style>
 </head>
 <body>
@@ -693,7 +731,7 @@ sv: {
            nadhUse: "NADH + H⁺ lämnar elektroner", fadhUse: "FADH₂ lämnar elektroner", hpump: "H⁺ pumpas ut", h2o: "Vatten bildas" },
   bankCap: "Netto hittills:", bankHide: "Dölj summeringen", bankShow: "Visa summeringen", twice: "Sker två gånger – en gång i varje halva.",
   ledgerTitle: "Energibokföring per glukos", sum: "Summa",
-  toLab: "Testa att störa kedjan i Störningslabbet", keys: "Piltangenterna stegar framåt och bakåt.",
+  toLab: "Testa att störa kedjan i Störningslabbet", keys: "Piltangenterna stegar framåt och bakåt. Siffertangenterna 1–4 hoppar till glykolysen, länkreaktionen, citronsyracykeln och elektrontransportkedjan. Klicka på förloppsraden för att hoppa till ett annat steg.",
   zoom: "Inzoomat: det inre membranet",
   mol: { glu: "Glukos", g6p: "Glukos-6-fosfat", f6p: "Fruktos-6-fosfat", f16bp: "Fruktos-1,6-bisfosfat", dhap: "DHAP", g3p: "Glyceraldehyd-3-fosfat (G3P)", g3pS: "G3P",
          bpg: "1,3-bisfosfoglycerat", pg3: "3-fosfoglycerat", pg2: "2-fosfoglycerat", pep: "Fosfoenolpyruvat (PEP)", pyr: "Pyruvat", c2: "Tvåkolsgrupp", accoa: "Acetyl-CoA",
@@ -713,7 +751,7 @@ en: {
            nadhUse: "NADH + H⁺ gives up electrons", fadhUse: "FADH₂ gives up electrons", hpump: "H⁺ is pumped out", h2o: "Water is formed" },
   bankCap: "Net so far:", bankHide: "Hide the totals", bankShow: "Show the totals", twice: "Happens twice – once in each half.",
   ledgerTitle: "Energy accounts per glucose", sum: "Total",
-  toLab: "Try disrupting the chain in the Disruption lab", keys: "The arrow keys step forward and back.",
+  toLab: "Try disrupting the chain in the Disruption lab", keys: "The arrow keys step forward and back. The number keys 1–4 jump to glycolysis, the link reaction, the citric acid cycle and the electron transport chain. Click the progress bar to jump to another step.",
   zoom: "Zoomed in: the inner membrane",
   mol: { glu: "Glucose", g6p: "Glucose-6-phosphate", f6p: "Fructose-6-phosphate", f16bp: "Fructose-1,6-bisphosphate", dhap: "DHAP", g3p: "Glyceraldehyde-3-phosphate (G3P)", g3pS: "G3P",
          bpg: "1,3-bisphosphoglycerate", pg3: "3-phosphoglycerate", pg2: "2-phosphoglycerate", pep: "Phosphoenolpyruvate (PEP)", pyr: "Pyruvate", c2: "Two-carbon group", accoa: "Acetyl-CoA",
@@ -959,6 +997,8 @@ WALK.en.hpatp = "4 H⁺ → 1 ATP";
 WALK.sv.pause = "Pausa"; WALK.sv.play = "Fortsätt"; WALK.sv.speed = "Hastighet"; WALK.sv.showSum = "Visa översikt"; WALK.sv.sameTurn = "Samma enzymer och reaktionstyper som i första varvet";
 WALK.en.pause = "Pause"; WALK.en.play = "Resume"; WALK.en.speed = "Speed"; WALK.en.showSum = "Show overview"; WALK.en.sameTurn = "Same enzymes and reaction types as in the first turn";
 WALK.sv.legendBtn = "Visa teckenförklaringar";
+WALK.sv.jump = { title: "Gå till ett steg", open: "Visa alla steg", start: "Hela cellen (start)", ph: (p) => `Gå till början av ${p.toLowerCase()}` };
+WALK.en.jump = { title: "Go to a step", open: "Show all steps", start: "Whole cell (start)", ph: (p) => `Go to the start of ${p.toLowerCase()}` };
 WALK.en.legendBtn = "Show the legend";
 WALK.sv.zoomBtn = { out: "Zooma ut", in: "Zooma in" };
 WALK.en.zoomBtn = { out: "Zoom out", in: "Zoom in" };
@@ -1534,6 +1574,73 @@ const WM = { cx: 590, cy: 260, rx: 175, ry: 150, irx: 160, iry: 135 };
 const W_CRISTAE = [{ x: 545, top: 1 }, { x: 728, top: 1 }, { x: 535, top: 0 }, { x: 718, top: 0 }];
 const W_INNER = mitoInnerPath(WM.cx, WM.cy, WM.irx, WM.iry, W_CRISTAE, 45, 10);
 const STEPS = WALK.steps, NSTEP = STEPS.length;
+
+/* ---------- ATP-modell: nyare räkning (2,5 och 1,5 ATP) eller äldre läromedel (3 och 2 ATP) ----------
+   Väljs i textpanelen, sparas i webbläsaren och kan anges i adressen: ?atp=3 (äldre) eller ?atp=2.5 (nyare). */
+let atpModel = (() => {
+  const q = (new URLSearchParams(location.search).get("atp") || "").toLowerCase();
+  if (["3", "old", "klassisk", "classic", "aldre", "äldre"].includes(q)) return "old";
+  if (["2.5", "2,5", "new", "ny", "nyare"].includes(q)) return "new";
+  return readStored("cell-atp") === "old" ? "old" : "new";
+})();
+const atpOld = () => atpModel === "old";
+WALK.sv.atpm = { title: "ATP per NADH + H⁺ och FADH₂",
+  opts: { new: ["2,5 och 1,5 ATP", "Nyare läromedel – ca 32 ATP per glukos"], old: ["3 och 2 ATP", "Äldre läromedel – 38 ATP per glukos"] },
+  expl: "Läromedel anger olika siffror. Den nyare räkningen bygger på antalet H⁺: ca 10 H⁺ per NADH + H⁺, 6 per FADH₂ och 4 H⁺ per ATP (3 för ATP-syntas och 1 för att föra in fosfat i matrix). Den äldre räknar med ungefär 3 H⁺ per ATP och avrundar till hela tal. Valet sparas i webbläsaren. Du kan också länka direkt med ?atp=3 eller ?atp=2.5 i adressen.",
+  note: { new: "Räknat med 2,5 ATP per NADH + H⁺ och 1,5 per FADH₂", old: "Räknat med 3 ATP per NADH + H⁺ och 2 per FADH₂" } };
+WALK.en.atpm = { title: "ATP per NADH + H⁺ and FADH₂",
+  opts: { new: ["2.5 and 1.5 ATP", "Newer textbooks – about 32 ATP per glucose"], old: ["3 and 2 ATP", "Older textbooks – 38 ATP per glucose"] },
+  expl: "Textbooks give different figures. The newer count is based on the number of H⁺: about 10 H⁺ per NADH + H⁺, 6 per FADH₂ and 4 H⁺ per ATP (3 for ATP synthase and 1 to bring phosphate into the matrix). The older count uses about 3 H⁺ per ATP and rounds to whole numbers. The choice is saved in the browser. You can also link directly with ?atp=3 or ?atp=2.5 in the address.",
+  note: { new: "Counted with 2.5 ATP per NADH + H⁺ and 1.5 per FADH₂", old: "Counted with 3 ATP per NADH + H⁺ and 2 per FADH₂" } };
+const ATP_OLD = {
+  steps: {
+    32: { eff: { atp: 5 },
+      x: { sv: "Nu är koncentrationen av H⁺ mycket högre utanför än i matrix. H⁺ strömmar tillbaka genom ATP-syntas, som roterar som en turbin och bildar ATP av ADP och fosfat. Här räknar vi med ungefär 3 H⁺ per ATP. De 10 H⁺ från ett NADH + H⁺ ger då ca 3 ATP och de 6 H⁺ från ett FADH₂ ger 2 ATP – totalt 5 ATP. Siffrorna är avrundade till hela tal. Nyare läromedel räknar med 4 H⁺ per ATP, eftersom 1 H⁺ också går åt till att föra in fosfat i matrix, och får då 2,5 och 1,5 ATP.",
+           en: "The H⁺ concentration is now much higher outside than in the matrix. H⁺ flows back through ATP synthase, which rotates like a turbine and makes ATP from ADP and phosphate. Here we count about 3 H⁺ per ATP. The 10 H⁺ from one NADH + H⁺ then give about 3 ATP and the 6 H⁺ from one FADH₂ give 2 ATP – 5 ATP in total. The figures are rounded to whole numbers. Newer textbooks count 4 H⁺ per ATP, because 1 H⁺ is also used to bring phosphate into the matrix, and get 2.5 and 1.5 ATP." },
+      k: { sv: "Kemiosmos (Peter Mitchell): elektrontransport och ATP-bildning är kopplade via protongradienten. Äldre räkning: 3 ATP per NADH + H⁺ och 2 ATP per FADH₂.", en: "Chemiosmosis (Peter Mitchell): electron transport and ATP synthesis are coupled through the proton gradient. Older count: 3 ATP per NADH + H⁺ and 2 ATP per FADH₂." },
+      use: { sv: ["16 H⁺ strömmar in", "5 ADP + 5 Pᵢ"], en: ["16 H⁺ flow in", "5 ADP + 5 Pᵢ"] }, make: { sv: ["5 ATP"], en: ["5 ATP"] } },
+    33: { eff: { nadh: -9, fadh: -1, atp: 29, h2o: 10 },
+      x: { sv: "Samma sak händer med de återstående 9 NADH + 9 H⁺ och 1 FADH₂: 9 × 3 + 1 × 2 = 29 ATP till. Totalt bildas 34 ATP i elektrontransportkedjan.",
+           en: "The same happens to the remaining 9 NADH + 9 H⁺ and 1 FADH₂: 9 × 3 + 1 × 2 = 29 more ATP. In total 34 ATP are made by the electron transport chain." },
+      make: { sv: ["29 ATP", "10 H₂O"], en: ["29 ATP", "10 H₂O"] } },
+    34: { t: { sv: "Sammanfattning: 38 ATP per glukos", en: "Summary: 38 ATP per glucose" },
+      x: { sv: "En glukosmolekyl ger 38 ATP: 2 från glykolysen, 2 från citronsyracykeln och 34 från elektrontransportkedjan. Elektronerna från glukosen har hamnat hos syre, som blivit vatten, och 6 CO₂ har bildats. Räknar man vattnet i stegen blir det netto 10 H₂O (2 i glykolysen, −4 i citronsyracykeln och 12 i elektrontransportkedjan). Totalformeln anger 6 H₂O, eftersom den inte tar med att 4 ATP bildas direkt från fosfatgrupper i glykolysen och citronsyracykeln. Ofta anges 36–38 ATP, eftersom det kostar energi att föra in elektronerna från glykolysens NADH + H⁺ i mitokondrien.",
+           en: "One glucose molecule gives 38 ATP: 2 from glycolysis, 2 from the citric acid cycle and 34 from the electron transport chain. The electrons from the glucose have ended up on oxygen, which has become water, and 6 CO₂ have been formed. Counting the water in the steps gives a net 10 H₂O (2 in glycolysis, −4 in the citric acid cycle and 12 in the electron transport chain). The overall equation gives 6 H₂O because it leaves out the 4 ATP made directly from phosphate groups in glycolysis and the citric acid cycle. The figure is often given as 36–38 ATP, because it costs energy to bring the electrons from glycolytic NADH + H⁺ into the mitochondrion." },
+      k: { sv: "Syret i CO₂ kommer från glukos och vatten, inte från O₂. Syreatomerna från O₂ hamnar i vattnet. Nyare läromedel anger ca 30–32 ATP, eftersom de räknar med 2,5 ATP per NADH + H⁺ och 1,5 per FADH₂.", en: "The oxygen in CO₂ comes from glucose and water, not from O₂. The oxygen atoms from O₂ end up in the water. Newer textbooks give about 30–32 ATP because they count 2.5 ATP per NADH + H⁺ and 1.5 per FADH₂." } }
+  },
+  f: { 32: { sv: "5 ADP + 5 Pᵢ + 16 H⁺ (ut) → 5 ATP + 5 H₂O + 16 H⁺ (matrix)", en: "5 ADP + 5 Pᵢ + 16 H⁺ (out) → 5 ATP + 5 H₂O + 16 H⁺ (matrix)" },
+       33: { sv: "9 (NADH + H⁺) + FADH₂ + 5 O₂ → 9 NAD⁺ + FAD + 10 H₂O, ger 29 ATP", en: "9 (NADH + H⁺) + FADH₂ + 5 O₂ → 9 NAD⁺ + FAD + 10 H₂O, giving 29 ATP" },
+       34: { sv: "C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O, ger 38 ATP", en: "C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O, giving 38 ATP" } },
+  sumEtc: { sv: ["34 ATP", "6 O₂ → 6 H₂O"], en: ["34 ATP", "6 O₂ → 6 H₂O"] },
+  totalv: { sv: "38 ATP, 6 CO₂ och 6 H₂O", en: "38 ATP, 6 CO₂ and 6 H₂O" },
+  hpatp: { sv: "ca 3 H⁺ → 1 ATP", en: "about 3 H⁺ → 1 ATP" }
+};
+let ATP_NEW = null;
+/* Byt texter, formler och nettosiffror mellan de två modellerna */
+function applyAtpModel() {
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  if (!ATP_NEW) {
+    ATP_NEW = { steps: {}, f: {}, sumEtc: clone(SUMY.etc), totalv: { sv: WALK.sv.ov.totalv, en: WALK.en.ov.totalv }, hpatp: { sv: WALK.sv.hpatp, en: WALK.en.hpatp } };
+    for (const k in ATP_OLD.steps) { ATP_NEW.steps[k] = {}; for (const f in ATP_OLD.steps[k]) ATP_NEW.steps[k][f] = clone(STEPS[k][f]); }
+    for (const k in ATP_OLD.f) ATP_NEW.f[k] = clone(WALK.f[k]);
+  }
+  const M = atpOld() ? ATP_OLD : ATP_NEW;
+  for (const k in M.steps) for (const f in M.steps[k]) STEPS[k][f] = clone(M.steps[k][f]);
+  for (const k in M.f) WALK.f[k] = clone(M.f[k]);
+  SUMY.etc = clone(M.sumEtc);
+  for (const l of ["sv", "en"]) { WALK[l].ov.totalv = M.totalv[l]; WALK[l].hpatp = M.hpatp[l]; }
+}
+function setAtpModel(m) {
+  if (m === atpModel) return;
+  atpModel = m === "old" ? "old" : "new";
+  store("cell-atp", atpModel);
+  applyAtpModel();
+  renderWalk();
+}
+function atpModelHtml() {
+  const a = W().atpm;
+  return `<div class="atpm"><h3>${a.title}</h3><div class="choice" role="group" aria-label="${a.title}">${["new", "old"].map(m => `<button type="button" data-atpm="${m}" aria-pressed="${atpModel === m}">${a.opts[m][0]}<small>${a.opts[m][1]}</small></button>`).join("")}</div><p class="small muted">${a.expl}</p></div>`;
+}
 const ETC_FIRST = 23, ETC_LAST = 33;
 const sceneOf = (i) => (i >= ETC_FIRST && i <= ETC_LAST ? "etc" : "world");
 const isCellKind = (k) => k === "world";
@@ -1643,13 +1750,13 @@ function summarySvg() {
     + card("link", 520, 860, 640, 230, linkPic, [[SUMY.link[lang], 160]], [1160, 950, 1380, 790])
     + card("tca", 1440, 560, 560, 380, tcaPic, [[SUMY.tca[lang].slice(0, 2), 230], [SUMY.tca[lang].slice(2), 290]], null)
     + card("etc", 1440, 1170, 820, 160, etcPic, [[SUMY.etc[lang], 96, 1760]], [1850, 1170, 1850, 1100], 1760)
-    + `<g><rect x="160" y="1110" width="720" height="200" rx="30" class="sbox stot"/><text x="190" y="1166" class="stitle">${w.ov.total}</text>${chipsSvg([w.ov.totalv], 190, 1206)}</g>`;
+    + `<g><rect x="160" y="1110" width="720" height="200" rx="30" class="sbox stot"/><text x="190" y="1166" class="stitle">${w.ov.total}</text>${chipsSvg([w.ov.totalv], 190, 1206)}<text x="190" y="1292" class="snote">${w.atpm.note[atpModel]}</text></g>`;
 }
 function summaryList() {
   const w = W(), t = T();
   const where = { glyc: t.zones.cyto, link: t.zones.matrix, tca: t.zones.matrix, etc: t.zones.inner };
   return PHASES.map(ph => `<button type="button" class="ovcard" data-ovjump="${ph}"><b>${w.phases[ph]}</b><small>${where[ph]}</small><span>${SUMY[ph][lang].map(x => `<i>${x}</i>`).join("")}</span></button>`).join("")
-    + `<div class="ovcard ov-total"><b>${w.ov.total}</b><span><i>${w.ov.totalv}</i></span></div>`;
+    + `<div class="ovcard ov-total"><b>${w.ov.total}</b><span><i>${w.ov.totalv}</i></span><small style="margin:4px 0 0">${w.atpm.note[atpModel]}</small></div>`;
 }
 
 function cellSceneSvg() {
@@ -2440,12 +2547,15 @@ function animForward(i) {
       break;
     }
     case 32: {
-      // fyra H⁺ i taget strömmar genom ATP-syntas, rotorn vrider sig och en ATP bildas – sedan nästa
+      // en grupp H⁺ i taget strömmar genom ATP-syntas, rotorn vrider sig och en ATP bildas – sedan nästa.
+      // Nyare räkning: 4 H⁺ per ATP (16 H⁺ → 4 ATP). Äldre: ca 3 H⁺ per ATP (10 H⁺ → 3 ATP, 6 H⁺ → 2 ATP).
       const via = [[650, 140], [650, 195], [650, 250]];
       const o = { dur: 900, via: {}, exit: {}, stag: {} };
-      for (let k = 1; k <= 16; k++) { const g = Math.floor((k - 1) / 4); o.via["h" + k] = via; o.exit["h" + k] = [630 + (k % 5) * 10, 272]; o.stag["h" + k] = g * 1600 + ((k - 1) % 4) * 140; }
+      const G = atpOld() ? [3, 3, 4, 3, 3] : [4, 4, 4, 4];
+      let hk = 1;
+      G.forEach((n, g) => { for (let j = 0; j < n; j++, hk++) { o.via["h" + hk] = via; o.exit["h" + hk] = [630 + (hk % 5) * 10, 272]; o.stag["h" + hk] = g * 1600 + j * 140; } });
       A(o);
-      for (let g = 0; g < 4; g++) {
+      for (let g = 0; g < G.length; g++) {
         spinRotor(g * 1600 + 250, 900, 1 / 3);
         makeATP([785, 335], [712, 302], g * 1600 + 500, [650, 292], [668, 278]);
         synthNote(g * 1600 + 200);
@@ -2464,7 +2574,8 @@ function animForward(i) {
       spinRotor(800, 4200, 6);
       { const q = E.ents.Q, c = E.ents.c;
         addTw(300, 4400, (p) => { const w = Math.sin(p * Math.PI * 10); setEnt(q, 222 + 64 * w, 194, 1); setEnt(c, 402 + 20 * w, 126, 1); }, () => { setEnt(q, Q_REST[0], Q_REST[1], 1); setEnt(c, C_REST[0], C_REST[1], 1); }, lin); }
-      for (let k = 0; k < 12; k++) fly("ATP", [712, 302], bankPt("atp"), null, { delay: 1100 + k * 260, d1: 800, hold: 0, onArrive: () => bankStep("atp", 2) });
+      { const tot = STEPS[33].eff.atp, nf = Math.ceil(tot / 2);
+        for (let k = 0; k < nf; k++) { const add = k < nf - 1 ? 2 : tot - 2 * (nf - 1); fly("ATP", [712, 302], bankPt("atp"), null, { delay: 1100 + k * 260, d1: 800, hold: 0, onArrive: () => bankStep("atp", add) }); } }
       for (let k = 0; k < 4; k++) { fly("O₂", [600, 455], [478, 286], null, { delay: 900 + k * 700, d1: 600, hold: 100 }); water([478, 286], [600, 440], 1600 + k * 700, k < 2 ? 3 : 2); }
       break;
     }
@@ -2475,7 +2586,7 @@ function animForward(i) {
 /* =====================================================================
    1. FÖLJ GLUKOSEN – stegning och panel
    ===================================================================== */
-const walk = { i: 0, predict: false, phase: "show", guess: [], fb: null, ov: false, zoomOut: false, intro: true };
+const walk = { i: 0, predict: false, phase: "show", guess: [], fb: null, ov: false, zoomOut: false, intro: true, menu: false };
 const PHASES = ["glyc", "link", "tca", "etc"];
 const PH_FIRST = { glyc: 1, link: 11, tca: 14, etc: 23 };
 const GSET = { cell: ["atpUse", "atpMake", "nadhMake", "fadhMake", "co2", "none"], etc: ["nadhUse", "fadhUse", "hpump", "h2o", "atpMake", "none"] };
@@ -2533,7 +2644,7 @@ function showStep(i, how) {
   } else if (how === "fwd" && sc === "etc") {
     if (changed) { applyState(etcState(0), { instant: true }); addTw(RM ? 0 : 800, 1, () => {}, () => animForward(i)); }
     else animForward(i);
-    addTw(i === 32 ? 9000 : 7000, 1, () => {}, () => bankSet(cum(i)));
+    addTw(i === 32 ? 11000 : 7000, 1, () => {}, () => bankSet(cum(i)));
   } else if (sc === "world" && !changed && (how === "back" || how === "jump")) {
     applyState(stateOf(i), how === "back" ? { dur: 450 } : { instant: true });
     if (org !== E.originName) originTo(org, how === "back" ? 700 : 0);
@@ -2630,9 +2741,41 @@ function renderWalkPanel() {
     h += `</div>`;
   }
   h += ledgerHtml();
+  h += atpModelHtml();
   h += `<p class="small muted">${w.keys}</p>`;
   $("#walkPanel").innerHTML = h;
   renderBar();
+}
+/* ---------- stegväljaren: förloppsraden delad i de fyra delarna, och en meny med alla steg ---------- */
+const PH_COL = { glyc: "var(--cellmem)", link: "var(--phos)", tca: "var(--accent)", etc: "var(--prot)" };
+function progHtml(prog, n) {
+  const w = W();
+  const segs = PHASES.map(ph => {
+    let pips = "";
+    STEPS.forEach((s, k) => { if (s.ph === ph) pips += `<i class="${k === n ? "cur" : k < n ? "done" : ""}"></i>`; });
+    const lbl = w.jump.ph(w.phases[ph]);
+    return `<button type="button" class="wseg" data-ph="${ph}" style="--n:${phaseCount(ph)};--c:${PH_COL[ph]}" title="${lbl}" aria-label="${lbl}">${pips}</button>`;
+  }).join("");
+  return `<div class="wprog"><button type="button" class="wlbl" data-act="stepmenu" aria-expanded="${!!walk.menu}" aria-haspopup="true" title="${w.jump.open}"><span>${prog}</span><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="wsegs">${segs}</div></div>`;
+}
+function stepMenuHtml() {
+  const w = W(), cur = walk.i;
+  const it = (k, txt, num, cls = "") => `<button type="button" class="sm-it ${cls}" data-jump="${k}"${k === cur && !(k === 0 && !walk.intro && txt === w.jump.start) ? ' aria-current="step"' : ""}>${num != null ? `<b>${num}.</b>` : ""}<span>${txt}</span></button>`;
+  let h = `<div class="stepmenu" id="stepMenu"><h3>${w.jump.title}</h3>` + it(0, w.jump.start, null, "sm-top");
+  for (const ph of PHASES) {
+    h += `<button type="button" class="sm-ph" data-ph="${ph}" style="--c:${PH_COL[ph]}"><i></i>${w.phases[ph]}</button>`;
+    let m = 0;
+    STEPS.forEach((s, k) => { if (s.ph === ph) h += it(k, s.t[lang], ++m); });
+  }
+  return h + it(NSTEP - 1, w.ov.btn, null, "sm-top") + `</div>`;
+}
+/* Hoppa direkt till ett steg, var man än är i simuleringen */
+function jumpTo(i, intro) {
+  walk.menu = false;
+  if (E.paused) { E.paused = false; now(); }
+  walk.phase = "show"; walk.fb = null; walk.ov = false; walk.zoomOut = false;
+  walk.intro = i === 0 && !!intro;
+  showStep(i, "jump");
 }
 /* Flytande rad längst ner med Föregående/Nästa – alltid synlig */
 function renderBar() {
@@ -2658,7 +2801,8 @@ function renderBar() {
   const ctl = `<span class="playctl"><label class="speed" title="${w.speed}"><span class="sr">${w.speed}</span><input type="range" min="0.25" max="2" step="0.25" value="${sp}" data-speed aria-label="${w.speed}"><output>${spl}</output></label>
     <button type="button" class="btn ghost iconbtn speedcyc" data-act="speedcyc" title="${w.speed}" aria-label="${w.speed}">${spl}</button></span>`;
   bar.innerHTML = `<button type="button" class="btn ghost" data-act="prev"${i === 0 && walk.intro && !g ? " disabled" : ""}>${w.prev}</button>${ovBtn}${ctl}
-    <div class="wprog"><span>${prog}</span><div class="wtrack"><div class="wfill" style="width:${(n / (NSTEP - 1) * 100).toFixed(1)}%"></div></div></div><span class="gobtns">${pauseBtn}${right}</span>`;
+    ${progHtml(prog, n)}<span class="gobtns">${pauseBtn}${right}</span>${walk.menu ? stepMenuHtml() : ""}`;
+  if (walk.menu) { const cur = bar.querySelector('.stepmenu [aria-current="step"]'); const m = cur && cur.parentElement; if (m) m.scrollTop = cur.offsetTop - m.clientHeight / 2 + cur.offsetHeight / 2; }
 }
 function walkLegend() {
   const t = T(), w = W();
@@ -2711,8 +2855,12 @@ function onWalkClick(e) {
     $$('[data-act="check"]').forEach(x => x.disabled = walk.guess.length === 0);
     return;
   }
+  const am = e.target.closest("[data-atpm]");
+  if (am) { setAtpModel(am.dataset.atpm); return; }
   const ph = e.target.closest("[data-ph]");
-  if (ph) { walk.phase = "show"; walk.fb = null; showStep(PH_FIRST[ph.dataset.ph], "jump"); return; }
+  if (ph) { jumpTo(PH_FIRST[ph.dataset.ph]); return; }
+  const jb = e.target.closest("[data-jump]");
+  if (jb) { const k = +jb.dataset.jump; jumpTo(k, k === 0); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act;
   if (act === "next") goNext();
@@ -2728,6 +2876,7 @@ function onWalkClick(e) {
     showStep(n, "fwd");
   } else if (act === "restart") { walk.fb = null; walk.phase = "show"; walk.intro = true; walk.zoomOut = false; showStep(0, "jump"); }
   else if (act === "tolab") switchTab("lab");
+  else if (act === "stepmenu") { walk.menu = !walk.menu; renderBar(); }
   else if (act === "pause") { E.paused = !E.paused; now(); renderBar(); }
   else if (act === "speedcyc") { const L = [0.5, 1, 1.5, 2]; setSpeed(L[(L.indexOf(E.speed) + 1) % L.length] || 1); renderBar(); }
   else if (act === "goglyc") { walk.intro = false; camTo("glyc", 1300); updateMiniRect(); renderBar(); }
@@ -2736,9 +2885,7 @@ function onWalkClick(e) {
 $("#walkScene").addEventListener("keydown", (e) => { const c = e.target.closest("[data-ovjump]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); c.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
 $("#walkScene").addEventListener("click", (e) => {
   const c = e.target.closest("[data-ovjump]"); if (!c) return;
-  walk.zoomOut = false;
-  walk.ov = false; walk.fb = null; walk.phase = "show";
-  showStep(PH_FIRST[c.dataset.ovjump], "jump");
+  jumpTo(PH_FIRST[c.dataset.ovjump]);
 });
 $("#walkPanel").addEventListener("click", onWalkClick);
 $("#walkBar").addEventListener("click", onWalkClick);
@@ -2757,6 +2904,8 @@ function applyBankFold() {
   f.innerHTML = `<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${bankOpen ? "" : w.bankCap.replace(":", "")}`;
   f.title = bankOpen ? w.bankHide : w.bankShow; f.setAttribute("aria-label", f.title);
 }
+document.addEventListener("click", (e) => { if (walk.menu && !e.target.closest("#stepMenu, .wlbl")) { walk.menu = false; renderBar(); } });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && walk.menu) { walk.menu = false; renderBar(); const b = $(".wlbl"); if (b) b.focus(); } });
 $("#bankFold").addEventListener("click", () => { bankOpen = !bankOpen; store("cell-bank", bankOpen ? "1" : "0"); applyBankFold(); });
 $("#walkPanel").addEventListener("change", (e) => {
   if (e.target.id !== "predToggle") return;
@@ -2766,6 +2915,7 @@ $("#walkPanel").addEventListener("change", (e) => {
 document.addEventListener("keydown", (e) => {
   if (tab !== "walk" || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.target.closest && e.target.closest("input, textarea, select, [role=tab]")) return;
+  if (/^[1-4]$/.test(e.key)) { e.preventDefault(); jumpTo(PH_FIRST[PHASES[+e.key - 1]]); return; }
   if (walk.ov) return;
   if (e.key === "ArrowRight") { e.preventDefault(); if (walk.phase !== "guess") goNext(); }
   else if (e.key === "ArrowLeft") { e.preventDefault(); goPrev(); }
@@ -3390,6 +3540,7 @@ $("#chemMenu").addEventListener("click", (e) => { const b = e.target.closest("[d
 document.addEventListener("click", (e) => { if (!$("#chemMenu").hidden && !e.target.closest("#chemDD")) openChem(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#chemMenu").hidden) { openChem(false); $("#chemBtn").focus(); } });
 
+applyAtpModel();
 renderAll();
 { const q = new URLSearchParams(location.search).get("tab"); switchTab(["walk", "lab", "place", "fuel"].includes(q) ? q : "walk"); }
 requestAnimationFrame(loop);
